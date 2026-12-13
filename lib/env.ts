@@ -31,7 +31,9 @@ const Env = z.object({
   NEXT_PUBLIC_POSTHOG_KEY: z.string().optional(),
   NEXT_PUBLIC_POSTHOG_HOST: z.string().url().default('https://us.i.posthog.com'),
 
+  EMAIL_PROVIDER: z.enum(['resend', 'sequenzy']).optional(),
   RESEND_API_KEY: z.string().startsWith('re_').optional(),
+  SEQUENZY_API_KEY: z.string().min(1).optional(),
   EMAIL_FROM: z.string().email().default('onboarding@resend.dev'),
   EMAIL_OPS: z.string().email().optional(),
 
@@ -75,6 +77,7 @@ if (env.AXIOM_DATASET && !env.AXIOM_TOKEN) {
 export const hasSentry = Boolean(env.NEXT_PUBLIC_SENTRY_DSN)
 export const hasPostHog = Boolean(env.NEXT_PUBLIC_POSTHOG_KEY)
 export const hasResend = Boolean(env.RESEND_API_KEY)
+export const hasSequenzy = Boolean(env.SEQUENZY_API_KEY)
 
 export const hasPolar = Boolean(env.POLAR_ACCESS_TOKEN && env.POLAR_WEBHOOK_SECRET)
 if (env.POLAR_ACCESS_TOKEN && !env.POLAR_WEBHOOK_SECRET) {

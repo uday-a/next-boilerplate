@@ -1,5 +1,6 @@
-import { env, hasResend } from '@/lib/env'
+import { env, hasResend, hasSequenzy } from '@/lib/env'
 import { logger } from './logger'
+import { sendViaSequenzy } from './sequenzy'
 
 export interface Email {
   to: string | string[]
@@ -28,10 +29,22 @@ function getResend(): Promise<ResendClient | null> {
 
 export async function sendEmail(email: Email): Promise<{ id: string | null }> {
   const from = env.EMAIL_FROM
+  const useSequenzy = env.EMAIL_PROVIDER === 'sequenzy' || (!hasResend && hasSequenzy)
+
+  if (useSequenzy && env.SEQUENZY_API_KEY) {
+    return sendViaSequenzy({
+      apiKey: env.SEQUENZY_API_KEY,
+      from,
+      to: email.to,
+      subject: email.subject,
+      html: email.html,
+      replyTo: email.replyTo,
+    })
+  }
 
   if (!hasResend) {
     console.log(
-      `[mailer DRY RUN — set RESEND_API_KEY to send]\nFrom: ${from}\nTo: ${Array.isArray(email.to) ? email.to.join(', ') : email.to}\nSubject: ${email.subject}\n\n${(email.text ?? email.html).slice(0, 200)}…`,
+      `[mailer DRY RUN — set RESEND_API_KEY or SEQUENZY_API_KEY to send]\nFrom: ${from}\nTo: ${Array.isArray(email.to) ? email.to.join(', ') : email.to}\nSubject: ${email.subject}\n\n${(email.text ?? email.html).slice(0, 200)}…`,
     )
     return { id: null }
   }
